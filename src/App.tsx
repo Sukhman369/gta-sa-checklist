@@ -1,51 +1,40 @@
-import { CheckCircle2, MapPin } from 'lucide-react';
-import missionsData from '../data/missions.json';
+import { ProgressHud } from './components/ProgressHud';
+import { useProgress } from './hooks/useProgress';
 
 function App() {
-  const totalMissions = missionsData.missions.length;
-  const totalChapters = missionsData.chapters.length;
+  const { stats, toggleMission } = useProgress();
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6">
-      <main className="max-w-xl w-full rounded-2xl border border-border bg-surface/90 p-8 shadow-2xl shadow-black/40 backdrop-blur">
-        <div className="inline-flex items-center gap-2 rounded-full border border-grove/30 bg-grove/10 px-3 py-1 text-xs font-medium uppercase tracking-wider text-grove-bright">
-          <CheckCircle2 className="h-3.5 w-3.5" />
-          Step 1 — Scaffold Ready
+    <div className="min-h-screen">
+      <ProgressHud
+        completed={stats.completed}
+        total={stats.total}
+        percent={stats.percent}
+        storyCompleted={stats.storyCompleted}
+        storyTotal={stats.storyTotal}
+        byChapter={stats.byChapter}
+        nextMission={stats.nextMission}
+      />
+
+      <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+        <div className="rounded-2xl border border-border bg-surface/80 p-6">
+          <p className="text-xs font-semibold uppercase tracking-wider text-grove-bright">
+            Step 3 — Sticky Progress HUD Preview
+          </p>
+          <p className="mt-2 text-sm text-muted">
+            Click the button below to test the segmented chapter progress bar and spring percentage
+            animation. Chapter sections &amp; mission cards come next in Step 4.
+          </p>
+          {stats.nextMission && (
+            <button
+              type="button"
+              onClick={() => toggleMission(stats.nextMission!.id)}
+              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-grove px-4 py-2 text-sm font-semibold text-bg transition hover:bg-grove-bright cursor-pointer"
+            >
+              Test Complete: #{stats.nextMission.order} {stats.nextMission.title}
+            </button>
+          )}
         </div>
-
-        <h1 className="mt-4 font-display text-5xl font-extrabold uppercase tracking-tight text-ink">
-          San Andreas <span className="text-grove">Checklist</span>
-        </h1>
-
-        <p className="mt-3 text-sm leading-relaxed text-muted">
-          Vite, React 19, TypeScript, Tailwind CSS v4, Framer Motion, Lucide Icons, and{' '}
-          <code className="rounded bg-surface-elevated px-1.5 py-0.5 text-ink">
-            canvas-confetti
-          </code>{' '}
-          are installed and configured with the dark Los Santos Dusk theme.
-        </p>
-
-        <div className="mt-6 grid grid-cols-2 gap-3">
-          <div className="rounded-xl border border-border bg-surface-elevated p-4">
-            <div className="flex items-center gap-2 text-xs text-muted">
-              <MapPin className="h-3.5 w-3.5 text-grove" />
-              Chapters Loaded
-            </div>
-            <div className="mt-1 font-display text-3xl font-bold text-ink">{totalChapters}</div>
-          </div>
-          <div className="rounded-xl border border-border bg-surface-elevated p-4">
-            <div className="flex items-center gap-2 text-xs text-muted">
-              <CheckCircle2 className="h-3.5 w-3.5 text-grove" />
-              Missions Loaded
-            </div>
-            <div className="mt-1 font-display text-3xl font-bold text-ink">{totalMissions}</div>
-          </div>
-        </div>
-
-        <p className="mt-6 text-xs text-muted">
-          Next step: TypeScript data types &amp; <code className="text-ink">useProgress</code>{' '}
-          hook with <code className="text-ink">localStorage</code> persistence.
-        </p>
       </main>
     </div>
   );
