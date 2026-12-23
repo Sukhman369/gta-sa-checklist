@@ -1,7 +1,7 @@
 import { ListChecks, Sparkles } from 'lucide-react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { ChapterSection } from './components/ChapterSection';
-import { FilterBar, type StatusFilter } from './components/FilterBar';
+import { FilterBar, type GiverOption, type StatusFilter } from './components/FilterBar';
 import { MissionToast, type ToastPayload } from './components/MissionToast';
 import { ProgressHud } from './components/ProgressHud';
 import { SettingsModal } from './components/SettingsModal';
@@ -52,6 +52,7 @@ function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [storyOnly, setStoryOnly] = useState(false);
+  const [giverFilter, setGiverFilter] = useState('all');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [toast, setToast] = useState<ToastPayload | null>(null);
   const highlightTimerRef = useRef<number | null>(null);
@@ -95,10 +96,21 @@ function App() {
     [toggleMission, sfxEnabled, stats.byChapter]
   );
 
+  const givers: GiverOption[] = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const mission of missions) {
+      counts.set(mission.giver, (counts.get(mission.giver) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  }, [missions]);
+
   const filteredMissions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return missions.filter((mission) => {
       if (storyOnly && !mission.requiredForStory) return false;
+      if (giverFilter !== 'all' && mission.giver !== giverFilter) return false;
       const isDone = completedMissionSet.has(mission.id);
       if (statusFilter === 'completed' && !isDone) return false;
       if (statusFilter === 'remaining' && isDone) return false;
@@ -110,7 +122,7 @@ function App() {
         String(mission.order).includes(q)
       );
     });
-  }, [missions, completedMissionSet, searchQuery, statusFilter, storyOnly]);
+  }, [missions, completedMissionSet, searchQuery, statusFilter, storyOnly, giverFilter]);
 
   const allExpanded = useMemo(
     () => Object.values(expandedChapters).every(Boolean),
@@ -144,6 +156,7 @@ function App() {
       setSearchQuery('');
       setStatusFilter('all');
       setStoryOnly(false);
+      setGiverFilter('all');
       setExpandedChapters((prev) => ({ ...prev, [target.chapter]: true }));
       setHighlightedMissionId(missionId);
 
@@ -166,6 +179,7 @@ function App() {
     setSearchQuery('');
     setStatusFilter('all');
     setStoryOnly(false);
+    setGiverFilter('all');
   }, []);
 
   return (
@@ -226,6 +240,8 @@ function App() {
               searchQuery={searchQuery}
               statusFilter={statusFilter}
               storyOnly={storyOnly}
+              giverFilter={giverFilter}
+              givers={givers}
               byChapter={stats.byChapter}
               visibleCount={filteredMissions.length}
               totalCount={stats.total}
@@ -233,6 +249,7 @@ function App() {
               onSearchChange={setSearchQuery}
               onStatusChange={setStatusFilter}
               onStoryOnlyToggle={() => setStoryOnly((prev) => !prev)}
+              onGiverChange={setGiverFilter}
               onJumpToChapter={handleJumpToChapter}
               onToggleExpandAll={handleToggleExpandAll}
             />
@@ -265,7 +282,11 @@ function App() {
                     completedMissionSet={completedMissionSet}
                     nextMissionId={stats.nextMission?.id ?? null}
                     highlightedMissionId={highlightedMissionId}
-                    isExpanded={searchQuery.trim().length > 0 ? true : expandedChapters[stat.chapter.id]}
+                    isExpanded={
+                      searchQuery.trim().length > 0 || giverFilter !== 'all'
+                        ? true
+                        : expandedChapters[stat.chapter.id]
+                    }
                     onToggleExpand={() => toggleExpand(stat.chapter.id)}
                     onToggleMission={handleToggleMission}
                   />

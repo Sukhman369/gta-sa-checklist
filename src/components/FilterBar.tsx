@@ -1,13 +1,20 @@
 import { useEffect, useRef } from 'react';
-import { ChevronsDownUp, ChevronsUpDown, Search, X } from 'lucide-react';
+import { ChevronsDownUp, ChevronsUpDown, Search, User, X } from 'lucide-react';
 import type { ChapterId, ChapterStats } from '../types/mission';
 
 export type StatusFilter = 'all' | 'remaining' | 'completed';
+
+export interface GiverOption {
+  name: string;
+  count: number;
+}
 
 interface FilterBarProps {
   searchQuery: string;
   statusFilter: StatusFilter;
   storyOnly: boolean;
+  giverFilter: string;
+  givers: GiverOption[];
   byChapter: ChapterStats[];
   visibleCount: number;
   totalCount: number;
@@ -15,6 +22,7 @@ interface FilterBarProps {
   onSearchChange: (value: string) => void;
   onStatusChange: (status: StatusFilter) => void;
   onStoryOnlyToggle: () => void;
+  onGiverChange: (giver: string) => void;
   onJumpToChapter: (chapterId: ChapterId) => void;
   onToggleExpandAll: () => void;
 }
@@ -29,6 +37,8 @@ export function FilterBar({
   searchQuery,
   statusFilter,
   storyOnly,
+  giverFilter,
+  givers,
   byChapter,
   visibleCount,
   totalCount,
@@ -36,6 +46,7 @@ export function FilterBar({
   onSearchChange,
   onStatusChange,
   onStoryOnlyToggle,
+  onGiverChange,
   onJumpToChapter,
   onToggleExpandAll,
 }: FilterBarProps) {
@@ -120,6 +131,46 @@ export function FilterBar({
           >
             Story Only
           </button>
+
+          {/* Mission Provider dropdown */}
+          <div className="relative inline-flex items-center">
+            <User
+              className={[
+                'pointer-events-none absolute left-2.5 h-3.5 w-3.5',
+                giverFilter !== 'all' ? 'text-grove-bright' : 'text-muted',
+              ].join(' ')}
+            />
+            <select
+              value={giverFilter}
+              onChange={(e) => onGiverChange(e.target.value)}
+              aria-label="Filter by mission provider"
+              className={[
+                'appearance-none rounded-xl border py-1.5 pl-8 pr-7 text-xs font-semibold outline-none transition cursor-pointer',
+                giverFilter !== 'all'
+                  ? 'border-grove/50 bg-grove/15 text-grove-bright'
+                  : 'border-border bg-bg/70 text-muted hover:text-ink',
+              ].join(' ')}
+            >
+              <option value="all" className="bg-surface text-ink">
+                All Providers ({givers.length})
+              </option>
+              {givers.map((g) => (
+                <option key={g.name} value={g.name} className="bg-surface text-ink">
+                  {g.name} ({g.count})
+                </option>
+              ))}
+            </select>
+            {giverFilter !== 'all' && (
+              <button
+                type="button"
+                onClick={() => onGiverChange('all')}
+                aria-label="Clear provider filter"
+                className="absolute right-2 rounded p-0.5 text-grove-bright transition hover:text-ink cursor-pointer"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            )}
+          </div>
 
           {/* Expand / Collapse All */}
           <button
