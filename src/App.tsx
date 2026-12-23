@@ -1,12 +1,16 @@
+import { ListChecks, Sparkles } from 'lucide-react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { ChapterSection } from './components/ChapterSection';
 import { FilterBar, type StatusFilter } from './components/FilterBar';
 import { MissionToast, type ToastPayload } from './components/MissionToast';
 import { ProgressHud } from './components/ProgressHud';
 import { SettingsModal } from './components/SettingsModal';
+import { SideContentView } from './components/SideContentView';
 import { useProgress } from './hooks/useProgress';
 import type { ChapterId } from './types/mission';
 import { fireChapterConfetti, fireMilestoneConfetti, playRespectChime } from './utils/feedback';
+
+type ViewTab = 'missions' | 'side';
 
 const ALL_EXPANDED: Record<ChapterId, boolean> = {
   'los-santos': true,
@@ -30,14 +34,19 @@ function App() {
   const {
     missions,
     completedMissionSet,
+    completedSideSet,
+    collectibleCounts,
     sfxEnabled,
     stats,
     toggleMission,
+    toggleSideItem,
+    setCollectibleCount,
     setSfxEnabled,
     exportProgress,
     importProgress,
     resetProgress,
   } = useProgress();
+  const [activeTab, setActiveTab] = useState<ViewTab>('missions');
   const [expandedChapters, setExpandedChapters] = useState<Record<ChapterId, boolean>>(ALL_EXPANDED);
   const [highlightedMissionId, setHighlightedMissionId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -131,6 +140,7 @@ function App() {
       const target = missions.find((m) => m.id === missionId);
       if (!target) return;
 
+      setActiveTab('missions');
       setSearchQuery('');
       setStatusFilter('all');
       setStoryOnly(false);
@@ -173,55 +183,96 @@ function App() {
       />
 
       <main className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6">
-        <FilterBar
-          searchQuery={searchQuery}
-          statusFilter={statusFilter}
-          storyOnly={storyOnly}
-          byChapter={stats.byChapter}
-          visibleCount={filteredMissions.length}
-          totalCount={stats.total}
-          allExpanded={allExpanded}
-          onSearchChange={setSearchQuery}
-          onStatusChange={setStatusFilter}
-          onStoryOnlyToggle={() => setStoryOnly((prev) => !prev)}
-          onJumpToChapter={handleJumpToChapter}
-          onToggleExpandAll={handleToggleExpandAll}
-        />
+        {/* View Switcher Tabs */}
+        <div className="inline-flex rounded-xl border border-border bg-surface/80 p-1">
+          <button
+            type="button"
+            onClick={() => setActiveTab('missions')}
+            className={[
+              'inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition cursor-pointer',
+              activeTab === 'missions'
+                ? 'bg-grove text-bg shadow-sm'
+                : 'text-muted hover:text-ink',
+            ].join(' ')}
+          >
+            <ListChecks className="h-4 w-4" />
+            Missions ({stats.completed}/{stats.total})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('side')}
+            className={[
+              'inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition cursor-pointer',
+              activeTab === 'side'
+                ? 'bg-countryside text-bg shadow-sm'
+                : 'text-muted hover:text-ink',
+            ].join(' ')}
+          >
+            <Sparkles className="h-4 w-4" />
+            100% Side Content
+          </button>
+        </div>
 
-        {filteredMissions.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border bg-surface/50 px-6 py-14 text-center">
-            <p className="font-display text-2xl font-bold uppercase tracking-wide text-ink">
-              No matching missions
-            </p>
-            <p className="mt-1 text-sm text-muted">
-              Try adjusting your search or clearing the active filters.
-            </p>
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="mt-4 rounded-lg bg-grove px-4 py-2 text-xs font-semibold text-bg transition hover:bg-grove-bright cursor-pointer"
-            >
-              Reset filters
-            </button>
-          </div>
+        {activeTab === 'side' ? (
+          <SideContentView
+            completedSideSet={completedSideSet}
+            collectibleCounts={collectibleCounts}
+            onToggleItem={toggleSideItem}
+            onSetCollectibleCount={setCollectibleCount}
+          />
         ) : (
-          stats.byChapter.map((stat) => {
-            const chapterMissions = filteredMissions.filter((m) => m.chapter === stat.chapter.id);
-            if (chapterMissions.length === 0) return null;
-            return (
-              <ChapterSection
-                key={stat.chapter.id}
-                stat={stat}
-                missions={chapterMissions}
-                completedMissionSet={completedMissionSet}
-                nextMissionId={stats.nextMission?.id ?? null}
-                highlightedMissionId={highlightedMissionId}
-                isExpanded={searchQuery.trim().length > 0 ? true : expandedChapters[stat.chapter.id]}
-                onToggleExpand={() => toggleExpand(stat.chapter.id)}
-                onToggleMission={handleToggleMission}
-              />
-            );
-          })
+          <>
+            <FilterBar
+              searchQuery={searchQuery}
+              statusFilter={statusFilter}
+              storyOnly={storyOnly}
+              byChapter={stats.byChapter}
+              visibleCount={filteredMissions.length}
+              totalCount={stats.total}
+              allExpanded={allExpanded}
+              onSearchChange={setSearchQuery}
+              onStatusChange={setStatusFilter}
+              onStoryOnlyToggle={() => setStoryOnly((prev) => !prev)}
+              onJumpToChapter={handleJumpToChapter}
+              onToggleExpandAll={handleToggleExpandAll}
+            />
+
+            {filteredMissions.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-border bg-surface/50 px-6 py-14 text-center">
+                <p className="font-display text-2xl font-bold uppercase tracking-wide text-ink">
+                  No matching missions
+                </p>
+                <p className="mt-1 text-sm text-muted">
+                  Try adjusting your search or clearing the active filters.
+                </p>
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="mt-4 rounded-lg bg-grove px-4 py-2 text-xs font-semibold text-bg transition hover:bg-grove-bright cursor-pointer"
+                >
+                  Reset filters
+                </button>
+              </div>
+            ) : (
+              stats.byChapter.map((stat) => {
+                const chapterMissions = filteredMissions.filter((m) => m.chapter === stat.chapter.id);
+                if (chapterMissions.length === 0) return null;
+                return (
+                  <ChapterSection
+                    key={stat.chapter.id}
+                    stat={stat}
+                    missions={chapterMissions}
+                    completedMissionSet={completedMissionSet}
+                    nextMissionId={stats.nextMission?.id ?? null}
+                    highlightedMissionId={highlightedMissionId}
+                    isExpanded={searchQuery.trim().length > 0 ? true : expandedChapters[stat.chapter.id]}
+                    onToggleExpand={() => toggleExpand(stat.chapter.id)}
+                    onToggleMission={handleToggleMission}
+                  />
+                );
+              })
+            )}
+          </>
         )}
       </main>
 
