@@ -1,11 +1,51 @@
+import { useCallback, useRef, useState } from 'react';
+import { ChapterSection } from './components/ChapterSection';
 import { ProgressHud } from './components/ProgressHud';
 import { useProgress } from './hooks/useProgress';
+import type { ChapterId } from './types/mission';
 
 function App() {
-  const { stats, toggleMission } = useProgress();
+  const { missions, completedMissionSet, stats, toggleMission } = useProgress();
+  const [expandedChapters, setExpandedChapters] = useState<Record<ChapterId, boolean>>({
+    'los-santos': true,
+    countryside: true,
+    'san-fierro': true,
+    desert: true,
+    'las-venturas': true,
+    'return-to-los-santos': true,
+  });
+  const [highlightedMissionId, setHighlightedMissionId] = useState<string | null>(null);
+  const highlightTimerRef = useRef<number | null>(null);
+
+  const toggleExpand = useCallback((chapterId: ChapterId) => {
+    setExpandedChapters((prev) => ({ ...prev, [chapterId]: !prev[chapterId] }));
+  }, []);
+
+  const handleJumpToMission = useCallback(
+    (missionId: string) => {
+      const target = missions.find((m) => m.id === missionId);
+      if (!target) return;
+
+      setExpandedChapters((prev) => ({ ...prev, [target.chapter]: true }));
+      setHighlightedMissionId(missionId);
+
+      window.setTimeout(() => {
+        const el = document.getElementById(`mission-${missionId}`);
+        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 120);
+
+      if (highlightTimerRef.current) {
+        window.clearTimeout(highlightTimerRef.current);
+      }
+      highlightTimerRef.current = window.setTimeout(() => {
+        setHighlightedMissionId(null);
+      }, 1800);
+    },
+    [missions]
+  );
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen pb-20">
       <ProgressHud
         completed={stats.completed}
         total={stats.total}
@@ -14,27 +54,26 @@ function App() {
         storyTotal={stats.storyTotal}
         byChapter={stats.byChapter}
         nextMission={stats.nextMission}
+        onJumpToMission={handleJumpToMission}
       />
 
-      <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-        <div className="rounded-2xl border border-border bg-surface/80 p-6">
-          <p className="text-xs font-semibold uppercase tracking-wider text-grove-bright">
-            Step 3 — Sticky Progress HUD Preview
-          </p>
-          <p className="mt-2 text-sm text-muted">
-            Click the button below to test the segmented chapter progress bar and spring percentage
-            animation. Chapter sections &amp; mission cards come next in Step 4.
-          </p>
-          {stats.nextMission && (
-            <button
-              type="button"
-              onClick={() => toggleMission(stats.nextMission!.id)}
-              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-grove px-4 py-2 text-sm font-semibold text-bg transition hover:bg-grove-bright cursor-pointer"
-            >
-              Test Complete: #{stats.nextMission.order} {stats.nextMission.title}
-            </button>
-          )}
-        </div>
+      <main className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6">
+        {stats.byChapter.map((stat) => {
+          const chapterMissions = missions.filter((m) => m.chapter === stat.chapter.id);
+          return (
+            <ChapterSection
+              key={stat.chapter.id}
+              stat={stat}
+              missions={chapterMissions}
+              completedMissionSet={completedMissionSet}
+              nextMissionId={stats.nextMission?.id ?? null}
+              highlightedMissionId={highlightedMissionId}
+              isExpanded={expandedChapters[stat.chapter.id]}
+              onToggleExpand={() => toggleExpand(stat.chapter.id)}
+              onToggleMission={toggleMission}
+            />
+          );
+        })}
       </main>
     </div>
   );
