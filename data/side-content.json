@@ -1,0 +1,91 @@
+{
+  "game": "Grand Theft Auto: San Andreas – The Definitive Edition",
+  "note": "Side activities, sub-missions, schools, races, and collectibles required for 100% completion. Can be integrated as Phase 2 tabs alongside the 101 story/progression missions.",
+  "categories": [
+    {
+      "id": "vehicle-sub-missions",
+      "name": "Vehicle Sub-Missions",
+      "items": [
+        { "id": "sub-firefighter", "title": "Firefighter (Level 12)", "description": "Extinguish vehicle fires in a continuous run up to Level 12 using a Firetruck. Reward: CJ becomes completely fireproof." },
+        { "id": "sub-paramedic", "title": "Paramedic (Level 12)", "description": "Pick up and deliver patients to the hospital up to Level 12 in one run. Best done in Angel Pine for short routes. Reward: Maximum health increase." },
+        { "id": "sub-vigilante", "title": "Vigilante (Level 12)", "description": "Eliminate escaping criminals up to Level 12 using a law enforcement vehicle, Rhino tank, or Hunter. Reward: Maximum armor increase." },
+        { "id": "sub-pimping", "title": "Pimping (Level 10)", "description": "Complete 10 consecutive client drops in a Broadway car. Reward: Prostitutes pay CJ instead of charging." },
+        { "id": "sub-taxi", "title": "Taxi Driver (50 Fares)", "description": "Drop off 50 passengers total in any Taxi or Cabbie (does not need to be consecutive). Reward: All taxis gain Nitro and hydraulic hop." },
+        { "id": "sub-freight", "title": "Freight Train (Level 2)", "description": "Deliver freight between stations on time for two consecutive levels. Reward: $50,000 bonus and free train rides." }
+      ]
+    },
+    {
+      "id": "asset-jobs",
+      "name": "Asset & Odd-Job Missions",
+      "items": [
+        { "id": "job-trucking", "title": "Trucking (8 Missions)", "description": "Complete all 8 cargo hauls at RS Haul in Flint County, including illegal and fragile deliveries." },
+        { "id": "job-quarry", "title": "Quarry (7 Missions)", "description": "Complete all 7 heavy-machinery tasks inside Hunter Quarry near Las Venturas to turn it into a revenue-generating asset." },
+        { "id": "job-valet", "title": "Valet Parking (Level 5)", "description": "Park guest cars cleanly without damage at the Vank Hoff Hotel in San Fierro up through Level 5." },
+        { "id": "job-courier-ls", "title": "Courier: Roboi's Food Mart (LS)", "description": "Complete all 4 delivery levels by throwing packages into halos on a BMX across Los Santos." },
+        { "id": "job-courier-sf", "title": "Courier: Hippy Shopper (SF)", "description": "Complete all 4 delivery levels on a Freeway motorcycle across San Fierro." },
+        { "id": "job-courier-lv", "title": "Courier: Burger Shot (LV)", "description": "Complete all 4 delivery levels on a Faggio scooter across Las Venturas." }
+      ]
+    },
+    {
+      "id": "schools",
+      "name": "Schools (Bronze or Better)",
+      "items": [
+        { "id": "school-driving", "title": "Driving School (12 Tests)", "description": "Pass all 12 tests in Doherty, San Fierro. Bronze unlocks the Wang Cars asset missions." },
+        { "id": "school-boat", "title": "Boat School (5 Tests)", "description": "Pass all 5 water-handling challenges at the Bayside Marina near the Gant Bridge." },
+        { "id": "school-bike", "title": "Bike School (6 Tests)", "description": "Pass all 6 motorcycle control tests in Blackfield, Las Venturas." },
+        { "id": "school-flight", "title": "Flight School (10 Tests)", "description": "Pass all 10 aviation tests at Verdant Meadows airstrip. Also required to advance the main story." }
+      ]
+    },
+    {
+      "id": "stadium-and-challenges",
+      "name": "Stadium Events & Vehicle Challenges",
+      "items": [
+        { "id": "st-8track", "title": "8-Track (Los Santos)", "description": "Finish 1st in the 12-lap figure-eight stock car race at the Los Santos Forum." },
+        { "id": "st-bloodbowl", "title": "Blood Bowl (San Fierro)", "description": "Collect checkpoints while dodging demolition derby cars at Corvin Stadium to hit the target time." },
+        { "id": "st-dirttrack", "title": "Dirt Track (Las Venturas)", "description": "Win the 6-lap Sanchez dirt bike race at Blackfield Stadium (available Mon & Wed)." },
+        { "id": "st-kickstart", "title": "Kickstart (Las Venturas)", "description": "Score at least 26 points on the stunt checkpoint course inside Blackfield Stadium." },
+        { "id": "ch-bmx", "title": "BMX Challenge (Glen Park)", "description": "Collect all 19 floating coronas across the skate park before time runs out." },
+        { "id": "ch-nrg", "title": "NRG-500 Challenge (Easter Basin)", "description": "Hit all 18 stunt checkpoints inside the dry dock in San Fierro on an NRG-500." },
+        { "id": "ch-chiliad", "title": "Mount Chiliad Challenges (3 Races)", "description": "Win all three downhill mountain bike races starting from the peak of Mount Chiliad." }
+      ]
+    },
+    {
+      "id": "races",
+      "name": "Street & Air Race Tournaments",
+      "items": [
+        { "id": "race-ls", "title": "Los Santos Street Races (9)", "description": "Win all 9 street races unlocked from the race tournament marker in Little Mexico." },
+        { "id": "race-sf", "title": "San Fierro Street Races (6)", "description": "Win all 6 street races unlocked from the race marker near the Wang Cars showroom." },
+        { "id": "race-lv-street", "title": "Las Venturas Street Races (4)", "description": "Win all 4 road races launched from the freight depot in Las Venturas." },
+        { "id": "race-lv-air", "title": "Las Venturas Air Races (6)", "description": "Win all 6 checkpoint flying races launched from the Las Venturas Airport marker." }
+      ]
+    },
+    {
+      "id": "collectibles",
+      "name": "Collectibles",
+      "items": [
+        { "id": "col-tags", "title": "Spray Tags (100)", "total": 100, "description": "Spray over all 100 Ballas/Vagos/Rifa gang tags hidden across Los Santos." },
+        { "id": "col-snapshots", "title": "Snapshots (50)", "total": 50, "description": "Photograph all 50 floating camera icons across San Fierro landmarks." },
+        { "id": "col-horseshoes", "title": "Horseshoes (50)", "total": 50, "description": "Collect all 50 lucky horseshoes scattered across Las Venturas." },
+        { "id": "col-oysters", "title": "Oysters (50)", "total": 50, "description": "Dive underwater to collect all 50 oysters spread across San Andreas rivers, bays, and pools." }
+      ]
+    },
+    {
+      "id": "misc",
+      "name": "Miscellaneous & Properties",
+      "items": [
+        { "id": "misc-export", "title": "Exports & Imports (30 Vehicles / 3 Lists)", "description": "Deliver all required vehicles across the 3 chalkboard lists to the Easter Basin ship crane in San Fierro." },
+        { "id": "misc-gyms", "title": "Gym Fighting Styles (3)", "description": "Learn Boxing (Los Santos), Kung Fu (San Fierro), and Kickboxing (Las Venturas) by defeating each gym trainer." },
+        { "id": "misc-ammunation", "title": "Ammu-Nation Shooting Range (4 Stages)", "description": "Clear the Pistol, SMG, Shotgun, and Assault Rifle target challenges at any Ammu-Nation range." },
+        { "id": "misc-safehouses", "title": "Purchase All Safehouses (29)", "description": "Buy all purchasable safehouses and saveable properties across Los Santos, Countryside, San Fierro, Desert, and Las Venturas." }
+      ]
+    }
+  ],
+  "notRequiredFor100": [
+    "Unique Stunt Jumps (70)",
+    "Gold medals in Schools (Bronze is enough)",
+    "100% Gang Territory control",
+    "Maxing out weapon or driving stats",
+    "Dating girlfriends to 100%",
+    "Buying all clothes or arcade/casino games"
+  ]
+}
