@@ -175,6 +175,20 @@ function App() {
     [missions]
   );
 
+  const handleGiverChange = useCallback((giver: string) => {
+    setGiverFilter(giver);
+    if (giver !== 'all') {
+      setExpandedChapters(ALL_EXPANDED);
+    }
+  }, []);
+
+  const handleSearchChange = useCallback((value: string) => {
+    setSearchQuery(value);
+    if (value.trim().length > 0) {
+      setExpandedChapters(ALL_EXPANDED);
+    }
+  }, []);
+
   const resetFilters = useCallback(() => {
     setSearchQuery('');
     setStatusFilter('all');
@@ -246,10 +260,10 @@ function App() {
               visibleCount={filteredMissions.length}
               totalCount={stats.total}
               allExpanded={allExpanded}
-              onSearchChange={setSearchQuery}
+              onSearchChange={handleSearchChange}
               onStatusChange={setStatusFilter}
               onStoryOnlyToggle={() => setStoryOnly((prev) => !prev)}
-              onGiverChange={setGiverFilter}
+              onGiverChange={handleGiverChange}
               onJumpToChapter={handleJumpToChapter}
               onToggleExpandAll={handleToggleExpandAll}
             />
@@ -282,11 +296,7 @@ function App() {
                     completedMissionSet={completedMissionSet}
                     nextMissionId={stats.nextMission?.id ?? null}
                     highlightedMissionId={highlightedMissionId}
-                    isExpanded={
-                      searchQuery.trim().length > 0 || giverFilter !== 'all'
-                        ? true
-                        : expandedChapters[stat.chapter.id]
-                    }
+                    isExpanded={expandedChapters[stat.chapter.id]}
                     onToggleExpand={() => toggleExpand(stat.chapter.id)}
                     onToggleMission={handleToggleMission}
                   />
