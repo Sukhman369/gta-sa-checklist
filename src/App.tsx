@@ -1,9 +1,12 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { ChapterSection } from './components/ChapterSection';
 import { FilterBar, type StatusFilter } from './components/FilterBar';
+import { MissionToast, type ToastPayload } from './components/MissionToast';
 import { ProgressHud } from './components/ProgressHud';
+import { SettingsModal } from './components/SettingsModal';
 import { useProgress } from './hooks/useProgress';
 import type { ChapterId } from './types/mission';
+import { fireChapterConfetti, fireMilestoneConfetti, playRespectChime } from './utils/feedback';
 
 const ALL_EXPANDED: Record<ChapterId, boolean> = {
   'los-santos': true,
@@ -24,13 +27,64 @@ const ALL_COLLAPSED: Record<ChapterId, boolean> = {
 };
 
 function App() {
-  const { missions, completedMissionSet, stats, toggleMission } = useProgress();
+  const {
+    missions,
+    completedMissionSet,
+    sfxEnabled,
+    stats,
+    toggleMission,
+    setSfxEnabled,
+    exportProgress,
+    importProgress,
+    resetProgress,
+  } = useProgress();
   const [expandedChapters, setExpandedChapters] = useState<Record<ChapterId, boolean>>(ALL_EXPANDED);
   const [highlightedMissionId, setHighlightedMissionId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [storyOnly, setStoryOnly] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [toast, setToast] = useState<ToastPayload | null>(null);
   const highlightTimerRef = useRef<number | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const toastIdRef = useRef(0);
+
+  const handleToggleMission = useCallback(
+    (missionId: string) => {
+      const result = toggleMission(missionId);
+      if (!result || !result.completed) return;
+
+      playRespectChime(sfxEnabled);
+
+      const chapterAccent = stats.byChapter.find(
+        (c) => c.chapter.id === result.mission.chapter
+      )?.chapter.accent;
+
+      if (result.milestone) {
+        fireMilestoneConfetti(result.milestone === 100);
+      } else if (result.chapterCleared) {
+        fireChapterConfetti(chapterAccent);
+      }
+
+      toastIdRef.current += 1;
+      setToast({
+        id: toastIdRef.current,
+        title: result.mission.title,
+        chapterCleared: result.chapterCleared,
+        chapterName: result.chapterName,
+        milestone: result.milestone,
+      });
+
+      if (toastTimerRef.current) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+      toastTimerRef.current = window.setTimeout(
+        () => setToast(null),
+        result.milestone || result.chapterCleared ? 3600 : 2400
+      );
+    },
+    [toggleMission, sfxEnabled, stats.byChapter]
+  );
 
   const filteredMissions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -115,6 +169,7 @@ function App() {
         byChapter={stats.byChapter}
         nextMission={stats.nextMission}
         onJumpToMission={handleJumpToMission}
+        onOpenSettings={() => setSettingsOpen(true)}
       />
 
       <main className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6">
@@ -163,12 +218,26 @@ function App() {
                 highlightedMissionId={highlightedMissionId}
                 isExpanded={searchQuery.trim().length > 0 ? true : expandedChapters[stat.chapter.id]}
                 onToggleExpand={() => toggleExpand(stat.chapter.id)}
-                onToggleMission={toggleMission}
+                onToggleMission={handleToggleMission}
               />
             );
           })
         )}
       </main>
+
+      <MissionToast toast={toast} />
+
+      <SettingsModal
+        open={settingsOpen}
+        sfxEnabled={sfxEnabled}
+        completedCount={stats.completed}
+        totalCount={stats.total}
+        onClose={() => setSettingsOpen(false)}
+        onToggleSfx={setSfxEnabled}
+        onExport={exportProgress}
+        onImport={importProgress}
+        onReset={resetProgress}
+      />
     </div>
   );
 }
